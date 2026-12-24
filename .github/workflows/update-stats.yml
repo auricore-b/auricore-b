@@ -370,6 +370,7 @@ for index, (language, amount) in enumerate(chart_languages):
 
           PY
 
+      
       - name: Commit updated profile
         run: |
           git config user.name "github-actions[bot]"
@@ -379,7 +380,11 @@ for index, (language, amount) in enumerate(chart_languages):
 
           if ! git diff --cached --quiet; then
             git commit -m "Update Developer Footprint and language chart"
-            git push
           else
             echo "No changes detected."
+            exit 0
           fi
+
+          git pull --rebase origin main
+          git push origin HEAD:main
+
