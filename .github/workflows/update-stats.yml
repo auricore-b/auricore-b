@@ -1,0 +1,180 @@
+
+name: Update Developer Footprint
+
+on:
+  schedule:
+    - cron: "17 0 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Calculate GitHub statistics
+        env:
+          GH_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          GH_USER: auricore-b
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+          from datetime import date
+
+          token = os.environ["GH_TOKEN"]
+          username = os.environ["GH_USER"]
+
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28"
+          }
+
+          def api_request(url, data=None):
+              request = urllib.request.Request(
+                  url,
+                  data=data,
+                  headers=headers,
+                  method="POST" if data else "GET"
+              )
+              with urllib.request.urlopen(request) as response:
+                  return json.loads(response.read())
+
+          # Retrieve all repositories owned by the account.
+          url = (
+              "https://api.github.com/user/repos"
+              "?visibility=all&affiliation=owner&per_page=100"
+          )
+
+          repositories = []
+
+          while url:
+              request = urllib.request.Request(
+                  url, headers=headers
+              )
+
+              with urllib.request.urlopen(request) as response:
+                  repositories.extend(json.loads(response.read()))
+
+                  link_header = response.headers.get("Link", "")
+                  url = None
+
+                  for part in link_header.split(","):
+                      if 'rel="next"' in part:
+                          url = part.split(";")[0].strip()[1:-1]
+                          break
+
+          total_repos = len(repositories)
+
+          private_repos = sum(
+              1 for repo in repositories if repo["private"]
+          )
+
+          public_repos = total_repos - private_repos
+
+          # Retrieve actual contribution count for current year.
+          year = date.today().year
+
+          query = """
+          query($login: String!, $from: DateTime!, $to: DateTime!) {
+            user(login: $login) {
+              contributionsCollection(from: $from, to: $to) {
+                contributionCalendar {
+                  totalContributions
+                }
+              }
+            }
+          }
+          """
+
+          variables = {
+              "login": username,
+              "from": f"{year}-01-01T00:00:00Z",
+              "to": f"{year + 1}-01-01T00:00:00Z"
+          }
+
+          payload = json.dumps({
+              "query": query,
+              "variables": variables
+          }).encode()
+
+          result = api_request(
+              "https://api.github.com/graphql",
+              payload
+          )
+
+          if result.get("errors"):
+              raise RuntimeError(result["errors"])
+
+          if not result.get("data", {}).get("user"):
+              raise RuntimeError("GitHub user not found.")
+
+          contributions = (
+              result["data"]["user"]
+              ["contributionsCollection"]
+              ["contributionCalendar"]
+              ["totalContributions"]
+          )
+
+          # Generate matching Shields.io badges.
+          stats = f"""<!-- STATS-START -->
+
+          ![Contributions](https://img.shields.io/badge/{year}_Contributions-{contributions}-2ea44f?style=for-the-badge&logo=github&logoColor=white)
+
+          ![Total Repositories](https://img.shields.io/badge/Total_Repositories-{total_repos}-181717?style=for-the-badge&logo=github&logoColor=white)
+          ![Public Repositories](https://img.shields.io/badge/Public_Repositories-{public_repos}-181717?style=for-the-badge)
+          ![Private Repositories](https://img.shields.io/badge/Private_Repositories-{private_repos}-181717?style=for-the-badge)
+
+          <!-- STATS-END -->"""
+
+          # Update only the marked section in README.
+          readme_path = "README.md"
+
+          with open(readme_path, "r", encoding="utf-8") as file:
+              readme = file.read()
+
+          start_marker = "<!-- STATS-START -->"
+          end_marker = "<!-- STATS-END -->"
+
+          if start_marker not in readme or end_marker not in readme:
+              raise RuntimeError(
+                  "Developer Footprint markers missing from README."
+              )
+
+          before, remainder = readme.split(start_marker, 1)
+          _, after = remainder.split(end_marker, 1)
+
+          updated_readme = before + stats + after
+
+          with open(readme_path, "w", encoding="utf-8") as file:
+              file.write(updated_readme)
+
+          print("Developer Footprint updated.")
+          print(f"Year: {year}")
+          print(f"Contributions: {contributions}")
+          print(f"Total repositories: {total_repos}")
+          print(f"Public repositories: {public_repos}")
+          print(f"Private repositories: {private_repos}")
+          PY
+
+      - name: Commit updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Developer Footprint statistics"
+            git push
+          else
+            echo "No statistics changes detected."
+          fi
