@@ -208,6 +208,7 @@ jobs:
               print(f"{language}: {percentage:.2f}%")
 
           
+
 # ------------------------------------------------
 # 4. Generate SVG donut chart
 # ------------------------------------------------
@@ -261,17 +262,20 @@ for index, (language, amount) in enumerate(chart_languages):
 
     offset += segment
 
-# Centre text
-svg.extend([
+# Centre label
+svg.append(
     f'<text x="185" y="174" text-anchor="middle" '
     f'font-family="Arial,sans-serif" font-size="16" '
     f'font-weight="bold" fill="{text_color}">'
-    f'LANGUAGES</text>',
+    f'LANGUAGES</text>'
+)
 
+# Centre percentage
+svg.append(
     f'<text x="185" y="199" text-anchor="middle" '
     f'font-family="Arial,sans-serif" font-size="15" '
     f'fill="{text_color}">100%</text>'
-])
+)
 
 # Language legend
 legend_y = 65
@@ -293,18 +297,18 @@ for index, (language, amount) in enumerate(chart_languages):
         f'{html.escape(language)}</text>'
     )
 
-    svg.append(
-        f'<text x="670" y="{y}" text-anchor="end" '
-        f'font-family="Arial,sans-serif" font-size="16" '
-        f'font-weight="bold" fill="{text_color}">'
-        f'{percentage:.1f}%</text>'
-    )
+              svg.append(
+                  f'<text x="670" y="{y}" text-anchor="end" '
+                  f'font-family="Arial,sans-serif" font-size="16" '
+                  f'font-weight="bold" fill="{text_color}">'
+                  f'{percentage:.1f}%</text>'
+              )
 
-svg.append("</svg>")
+          svg.append("</svg>")
 
-chart_path = Path("assets/language-distribution.svg")
-chart_path.parent.mkdir(parents=True, exist_ok=True)
-chart_path.write_text("\n".join(svg), encoding="utf-8")
+          chart_path = Path("assets/language-distribution.svg")
+          chart_path.parent.mkdir(parents=True, exist_ok=True)
+          chart_path.write_text("\n".join(svg), encoding="utf-8")
 
 
           # ------------------------------------------------
