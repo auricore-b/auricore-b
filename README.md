@@ -17,13 +17,15 @@
 
 <!-- STATS-END -->
 
+## 💻 Most Used Languages
+
+<!-- LANGUAGES-START -->
+Updating language distribution...
+<!-- LANGUAGES-END -->
+
 ## 🔥 Contribution Streak
 
 ![](https://streak-stats.demolab.com/?user=auricore-b&theme=shadow_green&hide_border=false)
-
-### 💻 Most Used Languages
-
-![](https://github-readme-stats.shion.dev/api/top-langs/?username=auricore-b&theme=shadow_green&hide_border=false&layout=compact)
 
 ---
 ![Profile Views](https://komarev.com/ghpvc/?username=auricore-b&label=PROFILE+VIEWS&color=6B8E23&style=flat)
