@@ -26,6 +26,6 @@
 ![](https://github-readme-stats.shion.dev/api/top-langs/?username=auricore-b&theme=shadow_green&hide_border=false&layout=compact)
 
 ---
-[![](https://komarev.com/ghpvc/?username=auricore-b&icon=0&color=0)](https://visitcount.itsvg.in)
+![Profile Views](https://komarev.com/ghpvc/?username=auricore-b&label=PROFILE+VIEWS&color=6B8E23&style=flat)
 
 <!-- Proudly created with GPRM ( https://gprm.itsvg.in ) -->
