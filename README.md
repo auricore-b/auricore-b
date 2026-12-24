@@ -8,7 +8,13 @@
 ## ⚡ Developer Footprint
 
 <!-- STATS-START -->
-Updating statistics...
+
+![Contributions](https://img.shields.io/badge/2026_Contributions-52-2ea44f?style=for-the-badge&logo=github&logoColor=white)
+
+![Total Repositories](https://img.shields.io/badge/Total_Repositories-3-181717?style=for-the-badge&logo=github&logoColor=white)
+![Public Repositories](https://img.shields.io/badge/Public_Repositories-1-181717?style=for-the-badge)
+![Private Repositories](https://img.shields.io/badge/Private_Repositories-2-181717?style=for-the-badge)
+
 <!-- STATS-END -->
 
 ## 🔥 Contribution Streak
